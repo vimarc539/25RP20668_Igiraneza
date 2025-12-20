@@ -15,8 +15,11 @@ jobs:
       uses: actions/setup-node@v2
       with:
         node-version: '18'
-    - run: npm ci
-    - run: npm test
+    - name: Install and test frontend
+      working-directory: ./frontend
+      run: |
+        npm ci
+        npm test
 
   build:
     needs: test
