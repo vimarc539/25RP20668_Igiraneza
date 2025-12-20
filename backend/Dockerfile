@@ -1,21 +1,25 @@
-# Production stage
+# backend/Dockerfile
 FROM node:18-alpine
+
 WORKDIR /app
 
 # Copy package files
-COPY backend/package*.json ./
+COPY package*.json ./
 
-# Install production dependencies
+# Install dependencies
 RUN npm install --production
 
 # Copy application code
-COPY backend/ .
+COPY . .  # Changed from COPY backend/ .
 
 # Create data directory and set permissions
-RUN mkdir -p /app/data && \
-    chown -R node:node /app/data
+RUN mkdir -p data && chown -R node:node /app/data
 
+# Switch to non-root user
 USER node
 
-EXPOSE 5000
-CMD ["node", "src/index.js"]
+# Expose the application port
+EXPOSE 3000
+
+# Start the application
+CMD ["node", "server.js"]

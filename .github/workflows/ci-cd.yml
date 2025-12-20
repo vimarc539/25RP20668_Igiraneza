@@ -35,12 +35,12 @@ jobs:
       with:
         username: ${{ secrets.DOCKERHUB_USERNAME }}
         password: ${{ secrets.DOCKERHUB_TOKEN }}
-    
+
     - name: Build and push backend
       working-directory: ./backend
-      run: |
-        docker build -t vimarc/25rp20668-igiraneza-backend:latest .
-        docker push vimarc/25rp20668-igiraneza-backend:latest
+     run: |
+         docker build -t vimarc/25rp20668-igiraneza-backend:latest -f Dockerfile .
+         docker push vimarc/25rp20668-igiraneza-backend:latest
     
     - name: Build and push frontend
       working-directory: ./frontend
