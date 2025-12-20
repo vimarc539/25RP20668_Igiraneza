@@ -44,29 +44,13 @@ jobs:
         
     - name: Logout from Docker Hub
       if: always()
-      run: docker logout
-  deploy:
+   deploy:
     needs: build
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && false  # Temporarily disabled
     steps:
     - uses: actions/checkout@v2
     - name: Deploy to Kubernetes
       run: |
-        mkdir -p ~/.kube
-        echo "${{ secrets.KUBE_CONFIG }}" > kubeconfig.yaml
-        export KUBECONFIG=./kubeconfig.yaml
-        
-        # Verify cluster connection
-        kubectl config view
-        kubectl cluster-info
-        
-        # Create namespace if it doesn't exist
-        kubectl create namespace quiz-app --dry-run=client -o yaml | kubectl apply -f - --validate=false
-        
-        # Apply resources
-        kubectl apply -f k8s/ -n quiz-app --validate=false
-        
-        # Restart deployments
-        kubectl rollout restart deployment/backend -n quiz-app
-        kubectl rollout restart deployment/frontend -n quiz-app
+        echo "Deployment would happen here in a real environment"
+        # Your deployment commands here
