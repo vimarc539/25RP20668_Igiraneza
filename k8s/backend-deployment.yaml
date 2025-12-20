@@ -1,21 +1,21 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: frontend
+  name: backend
   namespace: quiz-app
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: frontend
+      app: backend
   template:
     metadata:
       labels:
-        app: frontend
+        app: backend
     spec:
       containers:
-      - name: frontend
-        image: vimarc/25rp20668-igiraneza-frontend:latest
+      - name: backend
+        image: vimarc/25rp20668-igiraneza-backend:latest
         ports:
         - containerPort: 80
         resources:
