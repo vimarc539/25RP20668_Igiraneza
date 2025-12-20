@@ -63,13 +63,9 @@ jobs:
     - name: Install Railway CLI
       run: npm install -g @railway/cli
 
-    - name: Login to Railway
-      run: railway login --ci
+    - name: Deploy to Railway
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
-
-    - name: Link to Railway Project
-      run: railway link ${{ secrets.RAILWAY_PROJECT_ID }}
-
-    - name: Deploy to Railway
-      run: railway up --service=backend --detach
+      run: |
+        railway link ${{ secrets.RAILWAY_PROJECT_ID }}
+        railway up --service=backend --detach
