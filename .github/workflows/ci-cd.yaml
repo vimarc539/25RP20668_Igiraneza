@@ -1,0 +1,53 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v2
+    - name: Use Node.js
+      uses: actions/setup-node@v2
+      with:
+        node-version: '18'
+    - run: npm ci
+    - run: npm test
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v2
+    - name: Build Docker images
+      run: |
+        docker build -t vimarc/25rp20668-igiraneza-backend:latest -f backend/Dockerfile .
+        docker build -t vimarc/25rp20668-igiraneza-frontend:latest -f frontend/Dockerfile .
+    
+    - name: Login to Docker Hub
+      uses: docker/login-action@v1
+      with:
+        username: ${{ secrets.DOCKERHUB_USERNAME }}
+        password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+    - name: Push to Docker Hub
+      run: |
+        docker push vimarc/25rp20668-igiraneza-backend:latest
+        docker push vimarc/25rp20668-igiraneza-frontend:latest
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+    - uses: actions/checkout@v2
+    
+    - name: Deploy to Kubernetes
+      run: |
+        kubectl apply -f k8s/ -n quiz-app
+        kubectl rollout restart deployment/backend -n quiz-app
+        kubectl rollout restart deployment/frontend -n quiz-app
