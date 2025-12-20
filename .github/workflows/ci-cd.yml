@@ -44,7 +44,7 @@ jobs:
         
     - name: Logout from Docker Hub
       if: always()
-      uses: docker/github-actions/logout@v3
+      run: docker logout
 
   deploy:
     needs: build
