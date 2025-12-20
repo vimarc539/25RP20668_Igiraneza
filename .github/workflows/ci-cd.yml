@@ -52,11 +52,10 @@ jobs:
     if: github.ref == 'refs/heads/main'
     steps:
     - uses: actions/checkout@v2
-    
     - name: Deploy to Kubernetes
       run: |
-        # Create namespace if it doesn't exist
-        kubectl create namespace quiz-app --dry-run=client -o yaml | kubectl apply -f -
+        # Create namespace if it doesn't exist (with validation disabled)
+        kubectl create namespace quiz-app --dry-run=client -o yaml | kubectl apply -f - --validate=false
         
         # Apply resources with validation disabled
         kubectl apply -f k8s/ -n quiz-app --validate=false
