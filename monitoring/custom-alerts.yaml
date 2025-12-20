@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: custom-alerts
+  namespace: monitoring
+spec:
+  groups:
+  - name: example
+    rules:
+    - alert: HighPodMemory
+      expr: (container_memory_usage_bytes{namespace="quiz-app"} * 100) / container_spec_memory_limit_bytes{namespace="quiz-app"} > 80
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: High Memory Usage
+        description: "Container {{ $labels.container }} in pod {{ $labels.pod }} is using {{ $value }}% of its memory limit."

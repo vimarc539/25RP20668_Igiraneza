@@ -52,42 +52,15 @@ jobs:
       if: always()
       run: docker logout
 
-   deploy:
+  deploy:
     needs: build
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
     steps:
     - uses: actions/checkout@v2
     
-    # Install kubectl and minikube
-    - name: Install kubectl and minikube
-      run: |
-        curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl"
-        chmod +x kubectl
-        sudo mv kubectl /usr/local/bin/
-        curl -Lo minikube https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
-        chmod +x minikube
-        sudo mv minikube /usr/local/bin/
-    
-    # Start Minikube
-    - name: Start Minikube
-      run: |
-        sudo minikube start --driver=docker --force
-        minikube update-context
-        # Wait for Minikube to be ready
-        minikube status
-        kubectl get nodes
-    
     - name: Deploy to Kubernetes
       run: |
-        # Apply all configurations with validation disabled
-        kubectl apply -f k8s/ --validate=false
-        
-        # Wait for deployments to be ready
-        kubectl rollout status deployment/backend -n quiz-app --timeout=90s
-        kubectl rollout status deployment/frontend -n quiz-app --timeout=90s
-        
-        # Verify deployments
-        kubectl get pods -n quiz-app
-        kubectl get services -n quiz-app
-        kubectl get ingress -n quiz-app
+        kubectl apply -f k8s/ -n quiz-app
+        kubectl rollout restart deployment/backend -n quiz-app
+        kubectl rollout restart deployment/frontend -n quiz-app

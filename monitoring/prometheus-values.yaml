@@ -1,0 +1,14 @@
+kube-state-metrics:
+  enabled: true
+
+alertmanager:
+  enabled: true
+
+grafana:
+  enabled: true
+  adminPassword: "admin"
+  persistence:
+    enabled: true
+    size: 10Gi
+  service:
+    type: NodePort
