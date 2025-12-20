@@ -44,25 +44,10 @@ jobs:
         
     - name: Logout from Docker Hub
       if: always()
-      run: docker logout
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    steps:
+deploy:
+  runs-on: self-hosted  # Use self-hosted runner
+  steps:
     - uses: actions/checkout@v2
     - name: Deploy to Kubernetes
       run: |
-        # Configure kubectl to use the kubeconfig
-        mkdir -p ~/.kube
-        echo "${{ secrets.KUBE_CONFIG }}" > ~/.kube/config
-        
-        # Create namespace if it doesn't exist
-        kubectl create namespace quiz-app --dry-run=client -o yaml | kubectl apply -f - --validate=false
-        
-        # Apply resources with validation disabled
         kubectl apply -f k8s/ -n quiz-app --validate=false
-        
-        # Restart deployments to ensure new images are pulled
-        kubectl rollout restart deployment/backend -n quiz-app
-        kubectl rollout restart deployment/frontend -n quiz-app
