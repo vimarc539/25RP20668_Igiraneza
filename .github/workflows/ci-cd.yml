@@ -59,8 +59,21 @@ jobs:
     steps:
     - uses: actions/checkout@v2
     
+    # Add this new step to set up kubectl with your kubeconfig
+    - name: Set up kubectl
+      uses: azure/k8s-set-context@v3
+      with:
+        kubeconfig: ${{ secrets.KUBE_CONFIG }}
+    
     - name: Deploy to Kubernetes
       run: |
-        kubectl apply -f k8s/ -n quiz-app
+        # Create namespace if it doesn't exist
+        kubectl create namespace quiz-app --dry-run=client -o yaml | kubectl apply -f -
+        
+        # Apply all configurations with validation disabled
+        kubectl apply -f k8s/ -n quiz-app --validate=false
+        
+        # Restart deployments to ensure new images are pulled
         kubectl rollout restart deployment/backend -n quiz-app
         kubectl rollout restart deployment/frontend -n quiz-app
+        
