@@ -10,9 +10,8 @@ COPY package*.json ./
 # Install dependencies
 RUN npm install --production
 
-# Copy only necessary files
-COPY src/ ./src/
-COPY server.js .
+# Copy all files (except those in .dockerignore)
+COPY . .
 
 # Create data directory and set permissions
 RUN mkdir -p /app/data && \
