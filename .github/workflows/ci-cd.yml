@@ -52,15 +52,5 @@ jobs:
       if: always()
       run: docker logout
 
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
-    steps:
-    - uses: actions/checkout@v2
-    
-    - name: Deploy to Kubernetes
-      run: |
-        kubectl apply -f k8s/ -n quiz-app
-        kubectl rollout restart deployment/backend -n quiz-app
-        kubectl rollout restart deployment/frontend -n quiz-app
+  # Deployment step removed - Kubernetes deployment will be handled manually
+  # or through a separate workflow with proper credentials
