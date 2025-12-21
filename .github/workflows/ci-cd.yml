@@ -63,9 +63,20 @@ jobs:
     - name: Install Railway CLI
       run: npm install -g @railway/cli
 
-    - name: Deploy to Railway
+    - name: Verify Railway Token
+      run: |
+        if [ -z "$RAILWAY_TOKEN" ]; then
+          echo "Error: RAILWAY_TOKEN is not set"
+          exit 1
+        fi
+        echo "Railway token is set (length: ${#RAILWAY_TOKEN})"
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
+    - name: Deploy to Railway
       run: |
-        railway link --project ${{ secrets.RAILWAY_PROJECT_ID }}
+        railway link --project ${{ secrets.RAILWAY_PROJECT_ID }} --environment production
+        railway status
         railway up --service backend --detach
+      env:
+        RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
