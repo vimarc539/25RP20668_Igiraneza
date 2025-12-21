@@ -73,10 +73,20 @@ jobs:
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
 
-    - name: Deploy to Railway
+    - name: Setup Railway
       run: |
+        # Ensure .railway directory exists
+        mkdir -p ~/.railway
+        # Login to Railway
+        echo "$RAILWAY_TOKEN" | railway login --ci
+        # Link to project
         railway link --project ${{ secrets.RAILWAY_PROJECT_ID }} --environment production
+        # Verify connection
         railway status
-        railway up --service backend --detach
+      env:
+        RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
+    - name: Deploy to Railway
+      run: railway up --service backend --detach
       env:
         RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
